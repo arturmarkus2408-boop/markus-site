@@ -65,6 +65,15 @@
     restorePerMonth: 1000000, // восстановление учёта за 1 месяц (было на сайте)
   };
 
+  // Пояснения «что входит» — одни и те же на экране и в смете (PDF)
+  const TEXT = {
+    forms: 'ИП, ООО, ЧП, ИП ООО, СП ООО',
+    emp: 'Зарплата, НДФЛ, ИНПС, социальный налог и отчётность по каждому сотруднику.',
+    docs: 'Все документы за месяц: ЭСФ, накладные, ТТН, акты, доверенности, платёжные поручения.',
+    ecp: 'Разово, без ведения',
+    restore: 'Восстановление бухгалтерского и налогового учёта за прошлые периоды',
+  };
+
   // Быстрый старт: типовые клиенты
   const PRESETS = [
     { name: 'Небольшая фирма', s: { regime: 'usn', emp: 2, docs: 30 } },
@@ -266,8 +275,8 @@
 
     // Режим
     const regimeOpts = [
-      opt('radio', 'mc-regime', s.regime === 'usn', 'УСН — налог с оборота 4%', 'ИП, ООО, ЧП, ИП ООО, СП ООО', fmt(PRICES.base.usn), (on) => on && (s.regime = 'usn')),
-      opt('radio', 'mc-regime', s.regime === 'osn', 'ОСН — НДС 12%, налог на прибыль 15%', 'ИП, ООО, ЧП, ИП ООО, СП ООО', fmt(PRICES.base.osn), (on) => on && (s.regime = 'osn')),
+      opt('radio', 'mc-regime', s.regime === 'usn', 'УСН — налог с оборота 4%', TEXT.forms, fmt(PRICES.base.usn), (on) => on && (s.regime = 'usn')),
+      opt('radio', 'mc-regime', s.regime === 'osn', 'ОСН — НДС 12%, налог на прибыль 15%', TEXT.forms, fmt(PRICES.base.osn), (on) => on && (s.regime = 'osn')),
     ];
     refs.regime = regimeOpts;
     main.append(h('div', null, h('p', { class: 'mc-h', text: 'Режим налогообложения' }),
@@ -277,14 +286,14 @@
     // Сотрудники
     refs.empBadge = h('span', { class: 'mc-badge' });
     main.append(h('div', null, h('p', { class: 'mc-h' }, 'Сотрудники', refs.empBadge),
-      h('p', { class: 'mc-sub', text: 'Зарплата, НДФЛ, ИНПС, социальный налог и отчётность по каждому сотруднику.' }),
+      h('p', { class: 'mc-sub', text: TEXT.emp }),
       rangeBlock('emp', 0, 100, 1, [0, 3, 10, 25, 50, 100])));
 
     // Документооборот
     refs.docsBadge = h('span', { class: 'mc-badge' });
     refs.docsNote = h('p', { class: 'mc-note' });
     main.append(h('div', null, h('p', { class: 'mc-h' }, 'Документооборот в месяц', refs.docsBadge),
-      h('p', { class: 'mc-sub', text: 'Все документы за месяц: ЭСФ, накладные, ТТН, акты, доверенности, платёжные поручения.' }),
+      h('p', { class: 'mc-sub', text: TEXT.docs }),
       rangeBlock('docs', 0, 1000, 5, [0, 10, 50, 100, 300, 500, 1000]), refs.docsNote,
       h('p', { class: 'mc-note', text: 'Ступени: ' + PRICES.docs.map(([m, p]) => 'до ' + m + ' — ' + fmt(p)).join(' · ') + ' · свыше ' + PRICES.docs[PRICES.docs.length - 1][0] + ' — +' + fmt(PRICES.docsOverPerDoc) + ' за документ' })));
 
@@ -304,7 +313,7 @@
     refs.urgent = h('input', { type: 'checkbox', checked: s.urgent || null });
     refs.bilingual.addEventListener('change', () => { s.bilingual = refs.bilingual.checked; update(); });
     refs.urgent.addEventListener('change', () => { s.urgent = refs.urgent.checked; update(); });
-    const ecpOpt = opt('checkbox', null, s.ecp, 'Оформление ЭЦП и доверенностей', 'Разово, без ведения', fmt(PRICES.ecp), (on) => (s.ecp = on));
+    const ecpOpt = opt('checkbox', null, s.ecp, 'Оформление ЭЦП и доверенностей', TEXT.ecp, fmt(PRICES.ecp), (on) => (s.ecp = on));
     refs.ecp = ecpOpt;
     refs.restoreTotal = h('b', { class: 'mc-mono' });
     main.append(h('div', null, h('p', { class: 'mc-h' }, 'Разовые услуги', h('small', { text: 'оплачиваются один раз' })),
@@ -508,14 +517,15 @@
     // ---------- смета для печати / PDF ----------
     function printSummary() {
       const r = compute(s);
-      const row = (a, b, sub) => '<tr style="border-bottom:1px solid #ececec"><td style="padding:7px 12px 7px ' + (sub ? '14px' : '0') + ';color:' + (sub ? '#777' : '#333') + ';vertical-align:top">' + esc(a) + '</td><td style="padding:7px 0;text-align:right;white-space:nowrap;vertical-align:top;font-variant-numeric:tabular-nums">' + esc(b) + '</td></tr>';
+      // desc — пояснение «что входит», мелким серым под названием услуги
+      const row = (a, b, sub, desc) => '<tr style="border-bottom:1px solid #ececec;page-break-inside:avoid"><td style="padding:7px 12px 7px ' + (sub ? '14px' : '0') + ';color:' + (sub ? '#777' : '#333') + ';vertical-align:top">' + esc(a) + (desc ? '<div style="font-size:11.5px;line-height:1.4;color:#8a8a8a;margin-top:2px">' + esc(desc) + '</div>' : '') + '</td><td style="padding:7px 0;text-align:right;white-space:nowrap;vertical-align:top;font-variant-numeric:tabular-nums">' + esc(b) + '</td></tr>';
       const table = (rows, totalLabel, totalVal) => '<table style="width:100%;border-collapse:collapse;font:14px Arial,sans-serif"><tbody>' + rows.join('') + '</tbody><tfoot><tr style="border-top:2px solid #000"><td style="padding:9px 0;font-weight:bold">' + totalLabel + '</td><td style="padding:9px 0;font-weight:bold;text-align:right;white-space:nowrap">' + totalVal + '</td></tr></tfoot></table>';
       const head = (t, note) => '<p style="font:bold 12.5px Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#555;margin:22px 0 6px">' + t + (note ? ' <span style="font-weight:normal;text-transform:none;color:#999">' + note + '</span>' : '') + '</p>';
       const term = PRICES.terms.find((x) => x.v === s.term);
-      const A = [row('Режим налогообложения', s.regime === 'osn' ? 'ОСН' : 'УСН (4%)'), row('Базовая ставка', sum(r.base))];
-      A.push(row('Сотрудники: ' + s.emp, sum(r.emp)));
-      A.push(row('Документооборот: ' + s.docs + ' в месяц (' + r.docsTier + ')', sum(r.docs)));
-      r.monthly.forEach((x) => A.push(row(x.name, sum(x.price))));
+      const A = [row('Режим налогообложения', s.regime === 'osn' ? 'ОСН' : 'УСН (4%)', false, s.regime === 'osn' ? 'НДС 12%, налог на прибыль 15% · ' + TEXT.forms : 'Налог с оборота 4% · ' + TEXT.forms), row('Базовая ставка', sum(r.base))];
+      A.push(row('Сотрудники: ' + s.emp, sum(r.emp), false, TEXT.emp));
+      A.push(row('Документооборот: ' + s.docs + ' в месяц (' + r.docsTier + ')', sum(r.docs), false, TEXT.docs));
+      r.monthly.forEach((x) => A.push(row(x.name, sum(x.price), false, x.desc)));
       A.push(row('Оплата: ' + term.name.toLowerCase(), s.term ? '−' + sum(r.discount) : 'без скидки'));
       let html = '<div style="font-family:\'PT Serif\',Georgia,serif;padding:8px 4px;color:#111">' +
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px"><div><h1 style="font-size:23px;margin:0 0 4px">MARKUS — смета на бухгалтерское сопровождение</h1>' +
@@ -524,20 +534,22 @@
       html += head('Абонентская плата', '(каждый месяц)') + table(A, 'Итого абонентская плата', sum(r.subscriptionNet));
       if (r.ved.length) {
         html += head('Внешнеэкономическая деятельность', '(по факту операций месяца)') +
-          table(r.ved.map((x) => row(x.name + ': ' + x.n + ' × ' + fmt(x.price), sum(x.total))), 'Итого ВЭД', sum(r.vedSum));
+          table(r.ved.map((x) => row(x.name + ': ' + x.n + ' × ' + fmt(x.price), sum(x.total), false, x.desc)), 'Итого ВЭД', sum(r.vedSum));
       }
       html += '<p style="font:bold 16px Arial,sans-serif;display:flex;justify-content:space-between;margin:16px 0 0;padding:10px 0;border-top:3px double #000"><span>Итого в месяц</span><span>' + sum(r.monthTotal) + '</span></p>';
       if (r.onceTotal) {
         const B = [];
-        r.contracts.forEach((x) => B.push(row(x.name + ': ' + x.n + ' шт.', 'от ' + sum(x.total))));
+        r.contracts.forEach((x) => B.push(row(x.name + ': ' + x.n + ' шт.', 'от ' + sum(x.total), false, x.desc)));
         if (r.contracts.length && r.contractMult > 1) B.push(row('Учтено: ' + [s.bilingual && 'два языка', s.urgent && 'срочно'].filter(Boolean).join(', '), '', true));
-        if (r.ecp) B.push(row('Оформление ЭЦП и доверенностей', sum(r.ecp)));
-        if (r.restore) B.push(row('Восстановление учёта: ' + s.restoreMonths + ' мес.', 'от ' + sum(r.restore)));
+        if (r.ecp) B.push(row('Оформление ЭЦП и доверенностей', sum(r.ecp), false, TEXT.ecp));
+        if (r.restore) B.push(row('Восстановление учёта: ' + s.restoreMonths + ' мес.', 'от ' + sum(r.restore), false, TEXT.restore));
         html += head('Разовые услуги', '(оплачиваются один раз)') + table(B, 'Итого разово', 'от ' + sum(r.onceTotal));
       }
-      html += '<div style="position:relative;margin-top:26px"><img src="/seal-real-gold.png" alt="" style="position:absolute;right:0;top:-40px;width:104px;opacity:.72;transform:rotate(-7deg)">' +
-        '<p style="font:11.5px/1.55 Arial,sans-serif;color:#8a8a8a;max-width:60%;margin:0">Стоимость предварительная. Окончательную сумму называет специалист MARKUS после разговора и до подписания договора.<br>+998 33 080-10-70 · Telegram: @MarkusJW_bot · markus.uz</p>' +
-        '<p style="font:11px Arial,sans-serif;color:#aaa;margin:8px 0 0;word-break:break-all">Открыть расчёт: ' + esc(link()) + '</p></div></div>';
+      // Подвал с печатью — одним неразрывным блоком: печать больше не режется на границе страниц
+      html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-top:22px;page-break-inside:avoid;break-inside:avoid"><div style="min-width:0">' +
+        '<p style="font:11.5px/1.55 Arial,sans-serif;color:#8a8a8a;margin:0">Стоимость предварительная. Окончательную сумму называет специалист MARKUS после разговора и до подписания договора.<br>+998 33 080-10-70 · Telegram: @MarkusJW_bot · markus.uz</p>' +
+        '<p style="font:11px Arial,sans-serif;color:#aaa;margin:8px 0 0;word-break:break-all">Открыть расчёт: ' + esc(link()) + '</p></div>' +
+        '<img src="/seal-real-gold.png" alt="" style="width:104px;flex-shrink:0;opacity:.72;transform:rotate(-7deg)"></div></div>';
       let box = document.getElementById('mc-print');
       if (!box) { box = h('div', { id: 'mc-print' }); document.body.append(box); }
       box.innerHTML = html;

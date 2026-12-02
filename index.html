@@ -126,6 +126,29 @@
   .card-hover { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
   .card-hover:hover { transform: translateY(-3px); border-color: #C9A46B; }
 
+  /* ===== «Золотая волна» на карточках инструментов =====
+     При наведении (на телефоне — когда карточка в центре экрана) по карточке
+     по диагонали проходит золотой отблеск, а под номером вырастает золотая линия. */
+  .tool-card, .konstruktor-banner, .expert-banner { position: relative; overflow: hidden; }
+  .tool-card::before, .konstruktor-banner::before, .expert-banner::before {
+    content: ""; position: absolute; inset: -2px; pointer-events: none; z-index: 1;
+    background: linear-gradient(115deg, transparent 32%, rgba(201,164,107,.10) 42%, rgba(223,194,142,.42) 50%, rgba(201,164,107,.10) 58%, transparent 68%);
+    transform: translateX(-130%);
+  }
+  .tool-card:hover::before, .tool-card:focus-visible::before, .tool-card.in-focus::before,
+  .konstruktor-banner:hover::before, .expert-banner:hover::before { animation: goldSweep 1.05s ease-in-out 1; }
+  @keyframes goldSweep { from { transform: translateX(-130%); } to { transform: translateX(130%); } }
+  .tool-num::after {
+    content: ""; display: block; height: 2px; width: 0; margin-top: 10px;
+    background: linear-gradient(90deg, #C9A46B, #DFC28E); transition: width .4s ease;
+  }
+  .tool-card:hover .tool-num::after, .tool-card:focus-visible .tool-num::after, .tool-card.in-focus .tool-num::after,
+  .konstruktor-banner:hover .tool-num::after, .expert-banner:hover .tool-num::after { width: 100%; }
+  @media (prefers-reduced-motion: reduce) {
+    .tool-card::before, .konstruktor-banner::before, .expert-banner::before { display: none; }
+    .tool-num::after { transition: none; }
+  }
+
   /* ===== Подсветка карточки в центре экрана (только телефоны) =====
      На телефоне нет наведения мышкой, поэтому непонятно, что карточку
      можно нажать. Та карточка, что оказалась по центру экрана при
@@ -318,17 +341,22 @@
   <h2 class="font-serif text-2xl md:text-3xl font-bold mb-10">Попробуйте прямо сейчас — бесплатно</h2>
   <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5" id="tool-cards">
     <button data-tool="calc" class="tool-card text-left card-hover bg-white border border-noir/10 rounded-2xl p-6 relative">
-      <div class="font-mono text-2xl text-gold mb-3">01</div>
+      <div class="tool-num font-mono text-2xl text-gold mb-3">01</div>
       <h3 class="font-serif text-lg font-bold mb-1.5">Калькулятор стоимости услуг</h3>
       <p class="text-noir/55 text-sm leading-relaxed">Полный расчёт — ниже на странице ↓</p>
     </button>
     <button data-tool="contractor" class="tool-card text-left card-hover bg-white border border-noir/10 rounded-2xl p-6 relative">
-      <div class="font-mono text-2xl text-gold mb-3">02</div>
+      <div class="tool-num font-mono text-2xl text-gold mb-3">02</div>
       <h3 class="font-serif text-lg font-bold mb-1.5">Проверка контрагента по ИНН</h3>
-      <p class="text-noir/55 text-sm leading-relaxed">Копируем ИНН и открываем нужный официальный реестр.</p>
+      <p class="text-noir/55 text-sm leading-relaxed">Карточка компании, финансы, суды и лицензии — в официальных реестрах.</p>
+    </button>
+    <button data-tool="diploma" class="tool-card text-left card-hover bg-white border border-noir/10 rounded-2xl p-6 relative">
+      <div class="tool-num font-mono text-2xl text-gold mb-3">03</div>
+      <h3 class="font-serif text-lg font-bold mb-1.5">Проверка дипломов и сертификатов</h3>
+      <p class="text-noir/55 text-sm leading-relaxed">Официальные сервисы проверки — собраны в одном месте.</p>
     </button>
     <button data-tool="ai" class="tool-card text-left card-hover bg-white border border-noir/10 rounded-2xl p-6 relative pb-12">
-      <div class="font-mono text-2xl text-gold mb-3">03</div>
+      <div class="tool-num font-mono text-2xl text-gold mb-3">04</div>
       <h3 class="font-serif text-lg font-bold mb-1.5">AI-ассистент по Налоговому кодексу</h3>
       <p class="text-noir/55 text-sm leading-relaxed">Отвечает на вопросы по НК РУз простыми словами.</p>
       <!-- Значок искр — визуальный знак «здесь работает искусственный интеллект» -->
@@ -341,32 +369,33 @@
       </span>
     </button>
     <button data-tool="news" class="tool-card text-left card-hover bg-white border border-noir/10 rounded-2xl p-6 relative">
-      <div class="font-mono text-2xl text-gold mb-3">04</div>
+      <div class="tool-num font-mono text-2xl text-gold mb-3">05</div>
       <h3 class="font-serif text-lg font-bold mb-1.5">Новости и изменения в законах</h3>
       <p class="text-noir/55 text-sm leading-relaxed">Лента из Telegram-канала Markus.</p>
     </button>
     <button data-tool="docs" class="tool-card text-left card-hover bg-white border border-noir/10 rounded-2xl p-6 relative">
-      <div class="font-mono text-2xl text-gold mb-3">05</div>
+      <div class="tool-num font-mono text-2xl text-gold mb-3">06</div>
       <h3 class="font-serif text-lg font-bold mb-1.5">Образцы документов</h3>
       <p class="text-noir/55 text-sm leading-relaxed">Готовые шаблоны договоров и юридических документов.</p>
     </button>
-    <div class="bg-noir text-paper rounded-2xl p-6 flex flex-col justify-between">
-      <div>
-        <div class="font-mono text-2xl text-gold mb-3">06</div>
-        <h3 class="font-serif text-lg font-bold mb-1.5">Нужен живой эксперт?</h3>
-        <p class="text-paper/55 text-sm leading-relaxed">Бухгалтер разберёт вашу ситуацию лично.</p>
-      </div>
-      <a href="#contact" class="mt-5 inline-block bg-gold hover:bg-goldLight transition-colors text-noir text-sm font-semibold px-5 py-2.5 rounded-full text-center">Написать →</a>
-    </div>
   </div>
   <!-- ===== КОНСТРУКТОР ДОКУМЕНТОВ ООО (отдельная страница) ===== -->
   <a href="/konstruktor" class="konstruktor-banner card-hover block bg-white border border-noir/10 rounded-2xl p-6 mt-5 md:flex md:items-center md:justify-between md:gap-6">
     <div>
-      <div class="font-mono text-2xl text-gold mb-3">07</div>
+      <div class="tool-num font-mono text-2xl text-gold mb-3">07</div>
       <h3 class="font-serif text-lg font-bold mb-1.5">Конструктор документов ООО</h3>
       <p class="text-noir/55 text-sm leading-relaxed">Устав, решения, протоколы, договоры по долям и заявления по закону ЗРУ-1137. Бесплатно, на узбекском, русском и английском. Данные не покидают ваш браузер.</p>
     </div>
     <span class="mt-5 md:mt-0 inline-block flex-none bg-gold hover:bg-goldLight transition-colors text-noir text-sm font-semibold px-5 py-2.5 rounded-full text-center">Открыть →</span>
+  </a>
+  <!-- ===== ЖИВОЙ ЭКСПЕРТ (полоса под конструктором) ===== -->
+  <a href="#contact" class="expert-banner card-hover block bg-noir text-paper rounded-2xl p-6 mt-5 md:flex md:items-center md:justify-between md:gap-6">
+    <div>
+      <div class="tool-num font-mono text-2xl text-gold mb-3">08</div>
+      <h3 class="font-serif text-lg font-bold mb-1.5">Нужен живой эксперт?</h3>
+      <p class="text-paper/55 text-sm leading-relaxed">Бухгалтер разберёт вашу ситуацию лично.</p>
+    </div>
+    <span class="mt-5 md:mt-0 inline-block flex-none bg-gold hover:bg-goldLight transition-colors text-noir text-sm font-semibold px-5 py-2.5 rounded-full text-center">Написать →</span>
   </a>
   <div id="tool-panel" class="hidden mt-6 bg-white border border-noir/10 rounded-2xl p-7">
     <div id="tool-panel-content"></div>
@@ -981,14 +1010,49 @@ function registryLinks(inn) {
     { name: 'Orginfo.uz', desc: 'Карточка организации — руководитель, ОКЭД, адрес', url: `https://www.orginfo.uz/ru/search/organizations/?q=${inn}`, auto: true },
     { name: 'MyOrg.uz', desc: 'Финпоказатели, налоги, суды, санкционные списки', url: `https://myorg.uz/ru/company/${inn}`, auto: true },
     { name: 'iHamkor.uz', desc: 'Данные ГНК: учредители, финпоказатели, налоги', url: 'https://ihamkor.uz/ru', auto: false },
+    // license.gov.uz (Минюст): ИНН подставляется в поле «СТИР» из ссылки (проверено 02.12.2026),
+    // но поиск сайт запускает только по кнопке «Излаш» — об этом и подсказываем.
+    { name: 'License.gov.uz', desc: 'Лицензии и разрешения компании — госреестр Минюста', url: `https://license.gov.uz/registry?filter%5Btin%5D=${inn}`, auto: true,
+      note: 'ИНН подставится — нажмите на поле «СТИР», затем «Излаш»' },
   ];
+}
+
+/* ============================================================
+   ПРОВЕРКА ДИПЛОМОВ И СЕРТИФИКАТОВ — ссылки на официальные сервисы
+   ============================================================ */
+// Сами мы ничего не проверяем и данных не храним: собираем официальные сервисы в одном месте.
+// Адреса проверены 02.12.2026.
+const DIPLOMA_SERVICES = [
+  { name: 'HEMIS — дипломы вузов', url: 'https://my.hemis.uz/check-diplom',
+    desc: 'Дипломы бакалавра и магистра вузов Узбекистана.', how: 'Выберите вуз и введите данные диплома' },
+  { name: 'Diplom.edu.uz — Минвуз', url: 'https://diplom.edu.uz/',
+    desc: 'Единая база дипломов: вузы, колледжи, техникумы, лицеи.', how: 'Вход через OneID' },
+  { name: 'Правоохранительная академия', url: 'https://proacademy.uz/ru/check-attestation',
+    desc: 'Дипломы и сертификаты, выданные Академией.', how: 'Введите номер диплома или сертификата' },
+];
+
+function renderDiplomaTool() {
+  return `
+    <h3 class="font-serif text-xl font-bold mb-1">Проверка дипломов и сертификатов</h3>
+    <p class="text-noir/55 text-sm mb-5">Выберите, кем выдан документ, — откроется официальный сервис проверки. Проверка проходит на сайте госоргана, мы данные не получаем и не храним.</p>
+    <div class="grid sm:grid-cols-3 gap-4">
+      ${DIPLOMA_SERVICES.map(d => `
+        <a href="${d.url}" target="_blank" rel="noopener" class="card-hover block bg-stone border border-noir/10 rounded-xl p-4">
+          <div class="font-serif font-bold mb-1">${d.name}</div>
+          <p class="text-xs text-noir/50 mb-1">${d.desc}</p>
+          <p class="text-[11px] text-gold">${d.how} →</p>
+        </a>
+      `).join('')}
+    </div>
+    <p class="text-xs text-noir/40 mt-4">Нужен сервис для другого учебного заведения? <a href="https://t.me/MarkusJW_bot" target="_blank" rel="noopener" class="text-gold">Напишите нам</a> — добавим.</p>
+  `;
 }
 
 function renderContractorTool() {
   const regs = registryLinks('___');
   return `
     <h3 class="font-serif text-xl font-bold mb-1">Проверка контрагента по ИНН</h3>
-    <p class="text-noir/55 text-sm mb-5">Введите ИНН и нажмите «Проверить» — ниже станут кликабельны ссылки на реестры. Выбирайте сами, какой открыть.</p>
+    <p class="text-noir/55 text-sm mb-5">Введите ИНН и нажмите «Проверить» — ниже станут кликабельны ссылки на реестры, в том числе реестр лицензий. Выбирайте сами, какой открыть.</p>
     <div class="flex flex-col sm:flex-row gap-3 mb-6">
       <input id="inn-input" type="text" inputmode="numeric" maxlength="9" placeholder="000000000"
         class="flex-1 border border-noir/15 rounded-lg px-4 py-3 font-mono text-lg tracking-widest">
@@ -996,12 +1060,14 @@ function renderContractorTool() {
     </div>
     <p id="inn-error" class="text-sm text-red-600 mb-4 hidden">Введите ровно 9 цифр ИНН</p>
     <p class="text-xs text-noir/40 mb-3" id="inn-hint">Ссылки станут активны после проверки ↓</p>
-    <div class="grid sm:grid-cols-3 gap-4" id="inn-registry-grid">
+    <div class="grid sm:grid-cols-2 gap-4" id="inn-registry-grid">
       ${regs.map(r => `
         <a href="javascript:void(0)" class="inn-link card-hover block bg-stone border border-noir/10 rounded-xl p-4 opacity-40 pointer-events-none transition-opacity" data-name="${r.name}" data-auto="${r.auto}">
           <div class="font-serif font-bold mb-1">${r.name}</div>
           <p class="text-xs text-noir/50 mb-1">${r.desc}</p>
-          ${r.auto
+          ${r.note
+            ? `<p class="text-[11px] text-gold">${r.note}</p>`
+            : r.auto
             ? '<p class="text-[11px] text-gold">ИНН подставится автоматически</p>'
             : '<p class="text-[11px] text-noir/35">ИНН скопируем — вставьте в поиск на сайте</p>'}
         </a>
@@ -1417,6 +1483,8 @@ document.querySelectorAll('.tool-card').forEach(btn => {
         });
         document.getElementById('inn-hint').textContent = 'Готово — выберите реестр:';
       });
+    } else if (tool === 'diploma') {
+      panelContent.innerHTML = renderDiplomaTool();
     } else if (tool === 'ai') {
       panelContent.innerHTML = renderAiTool();
       restoreAiChat();
