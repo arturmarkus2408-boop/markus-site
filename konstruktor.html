@@ -3532,7 +3532,7 @@ function personDetailFields(base) {
   return out;
 }
 
-function partyCard(p, i) {
+function formPartyCard(p, i) {
   var S = APP.S, base = 'participants.' + i, cap = Number(S.capital.amount) || 0;
   var pc = cap > 0 ? (Number(p.share) || 0) / cap * 100 : 0;
   var title = isEntity(p) ? (clean(p.nm.uz) || clean(p.nm.ru) || clean(p.nm.en) || 'Без названия') : (clean(p.lat) || clean(p.cyr) || 'Без имени');
@@ -3597,7 +3597,7 @@ function stepParties() {
   function add(kind) { var p = emptyPerson(kind); S.participants.push(p); APP.open = p.id; changed(true); }
   return [
     group('Участники (учредители)', 'Можно от 1 до 50 участников (ст. 8 Закона). Карточку можно свернуть, нажав на имя.',
-      S.participants.map(partyCard),
+      S.participants.map(formPartyCard),
       h('div', { class: 'add-row' },
         h('span', { class: 'lbl' }, 'Добавить:'),
         h('button', { type: 'button', class: 'btn btn-sm', onclick: function () { add('uz_person'); } }, '+ гражданин РУз'),
@@ -3607,7 +3607,7 @@ function stepParties() {
   ];
 }
 
-function sharesTable() {
+function formSharesTable() {
   var S = APP.S, cap = Number(S.capital.amount) || 0;
   var sum = S.participants.reduce(function (a, p) { return a + (Number(p.share) || 0); }, 0);
   var ok = cap > 0 && Math.round(sum) === Math.round(cap);
@@ -3636,7 +3636,7 @@ function stepCapital() {
     group('Размер уставного фонда', 'Минимальный размер Законом не установлен, но может быть предусмотрен лицензионными требованиями (ст. 15).',
       field('Уставный фонд', moneyIn('capital.amount', { rerender: true })),
       cap > 0 ? h('p', { class: 'words' }, uzWords(cap) + ' so‘m · ' + ruWords(cap) + ' сум') : null,
-      sharesTable()),
+      formSharesTable()),
     group('Оплата', null,
       ed ? chk('capital.paid', 'Уставный фонд уже полностью оплачен') : null,
       (ed && S.capital.paid) ? null : field('Срок полной оплаты с момента регистрации', sel('capital.payMonths', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (m) { return [m, m === 12 ? '1 год (максимум по ст. 15)' : m + ' мес.']; }), { num: true })),
@@ -4650,6 +4650,10 @@ function titleName(s) { return clean(s).split(' ').filter(Boolean).map(titleWord
 
 /* ---------- склонение русских ФИО ---------- */
 var RU_HUSH = 'жшщчц';
+var FLEET = { 'павел': 'павл', 'лев': 'льв', 'пётр': 'петр', 'петр': 'петр' };
+function isUpper(w) { return w.length > 1 && w === w.toUpperCase(); }
+function withCase(w, end) { return isUpper(w) ? end.toUpperCase() : end; }
+function keepCase(w, stem) { return isUpper(w) ? stem.toUpperCase() : stem.charAt(0).toUpperCase() + stem.slice(1); }
 function ruEnd(w, n) { return w.slice(-n).toLowerCase(); }
 function declWord(w, role, g, cs) {
   // role: 'sur' | 'first' | 'pat'; g: 'm'|'f'; cs: gen|dat|acc|ins|pre
@@ -4658,6 +4662,10 @@ function declWord(w, role, g, cs) {
   var base, tab;
   function F(cut, endings) { base = w.slice(0, w.length - cut); tab = endings; }
   var vowels = 'аеёиоуыэюя';
+  // беглые гласные и короткие фамилии на -ой (Цой → Цоя)
+  if (g === 'm' && FLEET[lw] && role === 'first') { w = keepCase(w, FLEET[lw]); return w + withCase(w, { gen: 'а', dat: 'у', acc: 'а', ins: 'ом', pre: 'е' }[cs]); }
+  if (role === 'sur' && g === 'm' && /^[а-яё]{1,2}ой$/.test(lw)) { return w.slice(0, -1) + withCase(w, { gen: 'я', dat: 'ю', acc: 'я', ins: 'ем', pre: 'е' }[cs]); }
+  if (g === 'f' && role === 'first' && lw === 'любовь') { return w.slice(0, -1) + withCase(w, { gen: 'и', dat: 'и', acc: 'ь', ins: 'ью', pre: 'и' }[cs]); }
   if (g === 'f') {
     if (role === 'pat' && ruEnd(w, 2) === 'на') F(1, { gen: 'ы', dat: 'е', acc: 'у', ins: 'ой', pre: 'е' });
     else if (role === 'sur' && /(ова|ева|ёва|ина|ына)$/.test(lw)) F(1, { gen: 'ой', dat: 'ой', acc: 'у', ins: 'ой', pre: 'ой' });
